@@ -1,121 +1,47 @@
-<img src="https://capsule-render.vercel.app/api?type=waving&height=200&color=gradient&customColorList=6,11,20,29&text=Muhammad%20Huzaifa&fontSize=48&fontColor=fff&animation=twinkling&fontAlignY=35&desc=AI%20Engineer%20%7C%20Machine%20Learning%20%7C%20Intelligent%20Systems&descSize=18&descAlignY=55"/>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg"><img src="assets/header-light.svg" width="100%" alt="Muhammad Huzaifa, AI Engineer at Isentia. A desk by a window showing the current weather, with a laptop running code, a game of Breakout and a walking pose-estimation skeleton."></picture>
 
 <p align="center">
-  <a href="https://komarev.com/ghpvc/?username=mhuzaifam">
-    <img src="https://komarev.com/ghpvc/?username=mhuzaifam&label=Profile%20Views&color=00FFFF&style=flat-square" />
-  </a>
+  <a href="https://mhuzaifam.github.io"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/links/portfolio-dark.svg"><img src="assets/links/portfolio-light.svg" alt="Portfolio"></picture></a>
+  <a href="https://www.linkedin.com/in/muhammad-huzaifa-4b9260272/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/links/linkedin-dark.svg"><img src="assets/links/linkedin-light.svg" alt="LinkedIn"></picture></a>
+  <a href="https://scholar.google.com/citations?user=osEvQdAAAAAJ"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/links/scholar-dark.svg"><img src="assets/links/scholar-light.svg" alt="Google Scholar"></picture></a>
+  <a href="https://twitter.com/Neurocybex"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/links/x-dark.svg"><img src="assets/links/x-light.svg" alt="X"></picture></a>
+  <a href="mailto:engrmhuzaifa21@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/links/email-dark.svg"><img src="assets/links/email-light.svg" alt="Email"></picture></a>
 </p>
 
-# 👋 Hi, I'm Muhammad Huzaifa
+I build AI systems, LLM pipelines and machine learning solutions at **Isentia**. My research is in computer vision for healthcare, most recently measuring physical frailty in older adults with a camera instead of wearable sensors.
+
+I'm open to collaborating on computer vision, machine learning and healthcare AI. [Email me](mailto:engrmhuzaifa21@gmail.com) if you're working on something similar.
+
+## Publication
+
+**[A Markerless Vision-Based Physical Frailty Assessment System for the Older Adults](https://www.mdpi.com/2673-2688/6/9/224)**<br>
+Huzaifa, M.; Ali, W.; Iqbal, K.F.; Ahmad, I.; Ayaz, Y.; Taimur, H.; Shirayama, Y.; Yuasa, M. *AI* (MDPI), 2025, 6, 224.
+
+## Projects
 
 <p align="center">
-AI Engineer • Machine Learning • Computer Vision • Intelligent Systems
+  <a href="https://github.com/MHUZAIFAM/Reinforcement-Learning"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/reinforcement-learning-dark.svg"><img src="assets/projects/reinforcement-learning-light.svg" alt="Reinforcement Learning: Deep RL from scratch in PyTorch: PPO on CartPole, MuJoCo robots and Atari Breakout."></picture></a>
+  <a href="https://github.com/MHUZAIFAM/EasyOCR"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/real-time-ocr-dark.svg"><img src="assets/projects/real-time-ocr-light.svg" alt="Real-time OCR: Reads text from a live camera feed, even in extreme lighting and poor visibility."></picture></a>
+  <a href="https://github.com/MHUZAIFAM/Frailty-Assessment-using-Machine-Learning"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/frailty-assessment-dark.svg"><img src="assets/projects/frailty-assessment-light.svg" alt="Frailty Assessment: Machine learning models applied to frailty assessment data."></picture></a>
+  <a href="https://github.com/MHUZAIFAM/UNIROUTE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/uniroute-dark.svg"><img src="assets/projects/uniroute-light.svg" alt="UniRoute: A university discovery and ranking platform."></picture></a>
 </p>
 
----
+UniRoute is live at [uniroute-ii.vercel.app](https://uniroute-ii.vercel.app).
 
-# 🚀 About Me
-
-- 💼 **AI Engineer at Isentia**
-- 🤖 Building **AI systems, LLM pipelines, and machine learning solutions**
-- 🧠 Research focus: **Computer Vision, Machine Learning, Intelligent Healthcare**
-- 📄 Published researcher in **AI Journal (MDPI)**
-- 🌐 Portfolio: https://mhuzaifam.github.io  
-- 📫 Email: engrmhuzaifa21@gmail.com  
-
----
-
-# 🧠 Technologies I Work With
-
-<div align="center">
-
-<img src="https://skillicons.dev/icons?i=python" height="60"/>
-<img width="12"/>
-<img src="https://skillicons.dev/icons?i=cpp" height="60"/>
-<img width="12"/>
-<img src="https://skillicons.dev/icons?i=java" height="60"/>
-<img width="12"/>
-<img src="https://skillicons.dev/icons?i=linux" height="60"/>
-<img width="12"/>
-<img src="https://skillicons.dev/icons?i=docker" height="60"/>
-<img width="12"/>
-<img src="https://skillicons.dev/icons?i=git" height="60"/>
-<img width="12"/>
-<img src="https://skillicons.dev/icons?i=opencv" height="60"/>
-<img width="12"/>
-<img src="https://skillicons.dev/icons?i=tensorflow" height="60"/>
-<img width="12"/>
-<img src="https://skillicons.dev/icons?i=pytorch" height="60"/>
-
-</div>
-
----
-
-# 📊 GitHub Stats
+## Tools
 
 <p align="center">
-
-<img height="180em" src="https://github-readme-stats.vercel.app/api?username=mhuzaifam&show_icons=true&theme=tokyonight&border_radius=10"/>
-
-<img height="180em" src="https://github-readme-stats.vercel.app/api/top-langs/?username=mhuzaifam&layout=compact&theme=tokyonight"/>
-
+  <img src="assets/tools/python.svg" alt="Python">
+  <img src="assets/tools/cpp.svg" alt="C++">
+  <img src="assets/tools/java.svg" alt="Java">
+  <img src="assets/tools/pytorch.svg" alt="PyTorch">
+  <img src="assets/tools/tensorflow.svg" alt="TensorFlow">
+  <img src="assets/tools/opencv.svg" alt="OpenCV">
+  <img src="assets/tools/docker.svg" alt="Docker">
+  <img src="assets/tools/linux.svg" alt="Linux">
+  <img src="assets/tools/git.svg" alt="Git">
 </p>
 
-<p align="center">
+## Activity
 
-<img src="https://streak-stats.demolab.com/?user=mhuzaifam&theme=tokyonight&hide_border=true"/>
-
-</p>
-
----
-
-# 🌐 Connect With Me
-
-<p align="center">
-
-<a href="https://www.linkedin.com/in/muhammad-huzaifa-4b9260272/">
-<img src="https://img.shields.io/badge/LinkedIn-%230077B5.svg?style=for-the-badge&logo=linkedin&logoColor=white"/>
-</a>
-
-<a href="https://twitter.com/Neurocybex">
-<img src="https://img.shields.io/badge/Twitter-%2300FFFF.svg?style=for-the-badge&logo=twitter&logoColor=white"/>
-</a>
-
-<a href="https://scholar.google.com/citations?user=osEvQdAAAAAJ">
-<img src="https://img.shields.io/badge/Google%20Scholar-4285F4?style=for-the-badge&logo=googlescholar&logoColor=white"/>
-</a>
-
-<a href="https://mhuzaifam.github.io">
-<img src="https://img.shields.io/badge/Portfolio-46BC99?style=for-the-badge&logo=About.me&logoColor=white"/>
-</a>
-
-<a href="mailto:engrmhuzaifa21@gmail.com">
-<img src="https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white"/>
-</a>
-
-</p>
-
----
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/abozanona/abozanona/output/pacman-contribution-graph-dark.svg">
-  <img src="https://raw.githubusercontent.com/abozanona/abozanona/output/pacman-contribution-graph.svg">
-</picture>
-
----
-
-# 🤝 Open to Collaboration
-
-I’m always interested in collaborating on projects related to:
-
-- Artificial Intelligence
-- Machine Learning
-- Computer Vision
-- Intelligent Systems
-- AI for Healthcare
-
----
-
-⭐ From [mhuzaifam](https://github.com/mhuzaifam)
-
-> *“The best way to predict the future is to build it with AI.”*
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg"><img src="assets/activity-light.svg" width="100%" alt="GitHub contributions in the last year, drawn as a city skyline with one building per week and one lit window per active day"></picture>
