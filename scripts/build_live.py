@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Redraw the header from the current weather and the skyline from GitHub contributions.
 
-Runs hourly from .github/workflows/live.yml. Each image is only replaced once its
+Runs every half hour from .github/workflows/live.yml. Each image is only replaced once its
 data has arrived, so if a service is down the previous image simply stays.
 
     python3 scripts/build_live.py            # needs GITHUB_TOKEN
