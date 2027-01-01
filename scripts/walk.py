@@ -130,8 +130,9 @@ def knee_plot(width, height, period, stroke=3):
         frames = "".join(f"{100 * p[0]:.2f}%{{transform:translateY({-height * p[i][1] / 62:.1f}px)}}" for p in POSES)
         css += f"@keyframes w{name}{{{frames}}}.w{name}{{animation-name:w{name}}}"
         dots += f'<g class="wk w{name}"><circle cx="{width}" cy="{height}" r="{stroke * 1.7:.1f}" fill="{col}"/></g>'
-    return (f'<g class="wk wscan" fill="none" stroke-width="{stroke}" stroke-linejoin="round">'
-            f'<path d="{trace(.5)}" stroke="{RIGHT}" opacity=".8"/><path d="{trace(0)}" stroke="{LEFT}"/></g>{dots}'), css
+    return (f'<clipPath id="plot"><rect x="-10" y="-10" width="{width + 10}" height="{height + 20}"/></clipPath><g clip-path="url(#plot)">'
+            f'<g class="wk wscan" fill="none" stroke-width="{stroke}" stroke-linejoin="round">'
+            f'<path d="{trace(.5)}" stroke="{RIGHT}" opacity=".8"/><path d="{trace(0)}" stroke="{LEFT}"/></g></g>{dots}'), css
 
 
 def panel(x, y, scale):
