@@ -1,209 +1,96 @@
 #!/usr/bin/env python3
-"""Draw the header and the link / tech chips. Run by hand after editing:
+"""Draw the project cards, tool stickers and link buttons.
 
-    python3 scripts/build_static.py
+Run after editing the lists below:  python3 scripts/build_static.py
 """
-import json
-from math import cos, pi, radians, sin
-from pathlib import Path
+import breakout
+import walk
+from scene import THEMES
+from svgkit import ASSETS, icon, paragraph, svg, text, text_width
 
-from svgtext import text, width
-from theme import THEMES
-
-ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "assets"
-ICONS = json.loads((ROOT / "scripts/icons.json").read_text())
-
-# --- walk cycle -----------------------------------------------------------
-# Joint angles in degrees over one gait cycle, starting at heel strike.
-# Shapes follow textbook sagittal-plane curves for normal walking.
-HIP = [(0, 28), (.12, 25), (.3, 8), (.5, -11), (.6, -5), (.75, 20), (.87, 31), (1, 28)]
-KNEE = [(0, 4), (.13, 18), (.38, 5), (.5, 12), (.62, 38), (.73, 60), (.87, 24), (.96, 3), (1, 4)]
-ANKLE = [(0, 0), (.08, -6), (.3, 6), (.46, 11), (.61, -17), (.75, 0), (1, 0)]
-FRAMES = 30
-CYCLE = 1.5  # seconds per stride
-THIGH, SHANK, FOOT, TORSO, UPPER, FORE = 62, 60, 21, 78, 42, 38
-GROUND = 262
-SCALE = .88  # size of the figure in the header
+PROJECTS = {
+    "reinforcement-learning": ("Reinforcement Learning", "Deep RL from scratch in PyTorch: PPO on CartPole, MuJoCo robots and Atari Breakout."),
+    "real-time-ocr": ("Real-time OCR", "Reads text from a live camera feed, even in extreme lighting and poor visibility."),
+    "frailty-assessment": ("Frailty Assessment", "Machine learning models applied to frailty assessment data."),
+    "uniroute": ("UniRoute", "A university discovery and ranking platform."),
+}
+TOOLS = {"python": ("Python", "#3775a9"), "cpp": ("C++", "#00599c"), "java": ("Java", "#c74634"),
+         "pytorch": ("PyTorch", "#de3412"), "tensorflow": ("TensorFlow", "#e86e00"), "opencv": ("OpenCV", "#5c3ee8"),
+         "docker": ("Docker", "#1d7fd6"), "linux": ("Linux", "#2b2b2b"), "git": ("Git", "#de4c36")}
+LINKS = {"portfolio": "Portfolio", "linkedin": "LinkedIn", "scholar": "Google Scholar", "x": "X", "email": "Email"}
 
 
-def smooth(pts, harmonics=6, n=120):
-    """Turn (phase, value) points into a smooth periodic function."""
-    def raw(t):
-        for (a, va), (b, vb) in zip(pts, pts[1:]):
-            if a <= t <= b:
-                return va + (vb - va) * (1 - cos(pi * (t - a) / (b - a))) / 2
-
-    ys = [raw(i / n) for i in range(n)]
-    co = [(k, 2 / n * sum(y * cos(2 * pi * k * i / n) for i, y in enumerate(ys)),
-           2 / n * sum(y * sin(2 * pi * k * i / n) for i, y in enumerate(ys)))
-          for k in range(1, harmonics + 1)]
-    mean = sum(ys) / n
-    return lambda t: mean + sum(a * cos(2 * pi * k * t) + b * sin(2 * pi * k * t) for k, a, b in co)
+def game_picture():
+    body, css = breakout.game()
+    return f'<rect width="412" height="140" fill="#0b0b10"/><svg x="56" width="300" height="140" viewBox="0 32 600 298" preserveAspectRatio="xMidYMax meet">{body}</svg>', css
 
 
-hip_angle, knee_angle, ankle_angle = smooth(HIP), smooth(KNEE), smooth(ANKLE)
+def ocr_picture():
+    """A dark sign that becomes readable as the scan line passes."""
+    return ('<rect width="412" height="140" fill="#1e2b3d"/><g transform="rotate(-3 206 70)"><rect x="76" y="28" width="260" height="84" '
+            f'rx="6" fill="#f3c94b"/>{text("EXIT 24", 206, 88, 52, "#1b1d26", "heading", "middle")}</g>'
+            '<rect class="dark" width="412" height="140" fill="#0a0f1a" opacity=".12"/><g class="found" fill="none" stroke="#5dffa8" stroke-width="4">'
+            '<path d="M92 46V34H108M214 34H230V46M230 98V110H214M108 110H92V98"/><path d="M244 42V30H260M308 30H324V42M324 92V104H308M260 104H244V92"/></g>'
+            '<rect class="scan" x="60" y="10" width="4" height="120" fill="#5dffa8"/>',
+            "@keyframes scan{0%,8%{transform:translateX(0)}50%,100%{transform:translateX(290px)}}.scan{animation:scan 5s ease-in-out infinite}"
+            "@keyframes found{0%,45%{opacity:0}52%,92%{opacity:1}100%{opacity:0}}.found{animation:found 5s infinite}"
+            "@keyframes dark{0%,10%,100%{opacity:.62}50%,92%{opacity:.12}}.dark{animation:dark 5s infinite}")
 
 
-def leg(t):
-    """Return hip and knee rotation, foot rotation, and the joint positions."""
-    hip, knee, ankle = hip_angle(t), knee_angle(t), ankle_angle(t)
-    th, sh = radians(hip), radians(hip - knee)
-    k = (THIGH * sin(th), THIGH * cos(th))
-    a = (k[0] + SHANK * sin(sh), k[1] + SHANK * cos(sh))
-    ft = radians(hip - knee + ankle)
-    toe = (a[0] + FOOT * cos(ft), a[1] - FOOT * sin(ft))
-    return hip, knee, ankle, k, a, toe
+def gait_picture():
+    figure, css = walk.panel(96, 130, .48)
+    plot, plot_css = walk.knee_plot(210, 56, 150, 3.5)
+    return f'<rect width="412" height="140" fill="{walk.BG}"/>{figure}<svg x="176" y="34" width="222" height="76" viewBox="-4 -10 224 76">{plot}</svg>', css + plot_css
 
 
-def arm(t):
-    """Arms swing opposite to the leg on the same side."""
-    sh = -24 * cos(2 * pi * (t - .02))
-    return sh, 22 + 12 * (1 - cos(2 * pi * (t - .02))) / 2
+def map_picture():
+    out = ('<rect width="412" height="140" fill="#cfe6d2"/><path d="M0 96Q90 70 170 104T412 84V140H0Z" fill="#9fd0ea"/>'
+           '<path d="M0 40H412M120 0V140M290 0V140M0 12L412 128" stroke="#fff" stroke-width="7"/><path class="route" '
+           'd="M62 112C120 40 180 120 236 66S320 40 344 52" fill="none" stroke="#e4572e" stroke-width="5" stroke-dasharray="12 9" stroke-linecap="round"/>')
+    for i, (x, y) in enumerate([(62, 112), (206, 92), (344, 58)]):
+        out += (f'<g transform="translate({x} {y})"><g class="pin" style="animation-delay:{i * .5}s"><path d="M0 0C-16 -18 -18 -24 -18 -30A18 18 0 0 1 '
+                '18 -30C18 -24 16 -18 0 0Z" fill="#16203a"/><path d="M-10 -32L0 -37L10 -32L0 -27Z" fill="#fff"/></g></g>')
+    return out, ("@keyframes route{to{stroke-dashoffset:-84}}.route{animation:route 4s linear infinite}"
+                 "@keyframes pin{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-9px)}}.pin{animation:pin 3s ease-in-out infinite}")
 
 
-def frames():
-    for i in range(FRAMES + 1):
-        t = i / FRAMES
-        L, R = leg(t), leg(t + .5)
-        y = GROUND - 5 - max(p[1] for p in (*L[3:], *R[3:]))  # lowest foot stays on the floor
-        xs, ys = [-14, 20], [y - TORSO - 46]
-        for p in (*L[3:], *R[3:]):
-            xs.append(p[0]); ys.append(y + p[1])
-        for ph in (t, t + .5):
-            s, e = arm(ph)
-            ex = UPPER * sin(radians(s)); hx = ex + FORE * sin(radians(s + e))
-            xs += [5 + ex, 5 + hx]
-        yield t, L, R, y, (min(xs) - 15, min(ys) - 10, max(xs) + 15, GROUND + 14)
+PICTURES = {"reinforcement-learning": game_picture, "real-time-ocr": ocr_picture, "frailty-assessment": gait_picture, "uniroute": map_picture}
 
 
-FR = list(frames())
+def card(c, key):
+    title, about = PROJECTS[key]
+    picture, css = PICTURES[key]()
+    return svg(412, 256, '<defs><clipPath id="card"><rect x="2" y="2" width="408" height="248" rx="13"/></clipPath></defs><rect x="1" y="1" width="410" '
+               f'height="250" rx="14" fill="{c["card"]}" stroke="{c["line"]}" stroke-width="2"/><g clip-path="url(#card)">{picture}</g>'
+               f'{text(title, 20, 175, 25, c["ink"], "heading")}{paragraph(about, 20, 201, 16.5, c["dim"], 374, 22)}', css, f"{title}: {about}", True)
 
 
-def keyframes(name, fn):
-    body = "".join(f"{100 * f[0]:.2f}%{{transform:{fn(f)}}}" for f in FR)
-    return f"@keyframes {name}{{{body}}}"
+def sticker(key, tilt):
+    label, color = TOOLS[key]
+    size = min(14, 14 * 62 / text_width(label, 14, "bold"))
+    return svg(88, 98, f'<g transform="rotate({tilt} 44 49)"><rect x="6" y="9" width="76" height="82" rx="14" opacity=".22"/><rect x="6" y="6" width="76" '
+               f'height="82" rx="14" fill="#fff" stroke="#d5dbe3"/><rect x="10" y="10" width="68" height="74" rx="10" fill="{color}"/>'
+               f'{icon(key, 28, 18, 32, "#fff")}{text(label, 44, 71, size, "#fff", "bold", "middle")}</g>', label=label, fixed=True)
 
 
-def rot(v):
-    return f"rotate({v:.1f}deg)"
-
-
-def header(c):
-    W, H, PX = 900, 320, 742
-    css = []
-
-    def joint(name, fn):
-        css.append(keyframes(name, fn))
-        css.append(f".{name}{{animation-name:{name};transform:{fn(FR[3])}}}")
-
-    joint("body", lambda f: f"translate(0px,{f[3]:.1f}px)")
-    for side, idx, off in (("l", 1, 0), ("r", 2, .5)):
-        joint(f"{side}h", lambda f, i=idx: rot(-f[i][0]))
-        joint(f"{side}k", lambda f, i=idx: rot(f[i][1]))
-        joint(f"{side}a", lambda f, i=idx: rot(-f[i][2]))
-        joint(f"{side}s", lambda f, o=off: rot(-arm(f[0] + o)[0]))
-        joint(f"{side}e", lambda f, o=off: rot(-arm(f[0] + o)[1]))
-    for n, (i, j) in {"tl": (0, 1), "tr": (2, 1), "bl": (0, 3), "br": (2, 3)}.items():
-        joint(n, lambda f, i=i, j=j: f"translate({f[4][i]:.1f}px,{f[4][j]:.1f}px)")
-
-    def bone(x2, y2, col):
-        return f'<path d="M0 0L{x2} {y2}" stroke="{col}" stroke-width="6" stroke-linecap="round"/>'
-
-    def dot(col, r=5.5):
-        return f'<circle r="{r}" fill="{c["bg"]}" stroke="{col}" stroke-width="3"/>'
-
-    def legsvg(s, col):
-        return (f'<g class="j {s}h">{bone(0, THIGH, col)}<g transform="translate(0 {THIGH})">'
-                f'<g class="j {s}k">{bone(0, SHANK, col)}<g transform="translate(0 {SHANK})">'
-                f'<g class="j {s}a">{bone(FOOT, 0, col)}{dot(col)}</g></g>{dot(col)}</g></g></g>')
-
-    def armsvg(s, col):
-        return (f'<g transform="translate(5 {-TORSO})"><g class="j {s}s">{bone(0, UPPER, col)}'
-                f'<g transform="translate(0 {UPPER})"><g class="j {s}e">{bone(0, FORE, col)}'
-                f'<g transform="translate(0 {FORE})">{dot(col, 4.5)}</g>{dot(col)}</g></g></g></g>')
-
-    torso = (f'<path d="M0 0L5 {-TORSO}L9 {-TORSO - 16}" fill="none" stroke="{c["bone"]}" stroke-width="6" '
-             f'stroke-linecap="round" stroke-linejoin="round"/>'
-             f'<circle cx="11" cy="{-TORSO - 30}" r="14" fill="{c["bg"]}" stroke="{c["bone"]}" stroke-width="5"/>'
-             f'<g>{dot(c["bone"])}</g><g transform="translate(5 {-TORSO})">{dot(c["bone"])}</g>')
-    figure = (f'<g transform="translate({PX} {GROUND}) scale({SCALE}) translate(0 {-GROUND})"><g class="j body">'
-              f'<g opacity=".75">{armsvg("r", c["right"])}{legsvg("r", c["right"])}</g>{torso}'
-              f'{legsvg("l", c["left"])}{armsvg("l", c["left"])}</g>')
-    corner = {"tl": "M0 18V0H18", "tr": "M0 18V0H-18", "bl": "M0 -18V0H18", "br": "M0 -18V0H-18"}
-    for n, d in corner.items():
-        figure += (f'<g class="j {n}"><path d="{d}" fill="none" stroke="{c["ink"]}" stroke-width="3"/></g>')
-    figure += "</g>"
-
-    # Floor ticks move at the speed of the planted foot, so the feet don't slide.
-    stance = [FR[i][1][4][0] for i in (4, 12)]
-    stride = (stance[0] - stance[1]) * FRAMES / 8 * SCALE
-    gap = stride / 6
-    ticks = "".join(f'M{600 + i * gap:.1f} {GROUND + 3}v7' for i in range(int(300 / gap) + 9))
-    css.append(f"@keyframes floor{{to{{transform:translateX({-stride:.1f}px)}}}}.floor{{animation-name:floor}}")
-
-    # Knee-angle trace: the same numbers that drive the legs above.
-    TX, TY, TW, TH, P = 52, 226, 440, 50, 176
-
-    def trace(off):
-        # The right edge is "now": phase p sits at x = right + P * p, and the
-        # path scrolls left by one period per stride.
-        return "M" + "L".join(
-            f"{TX + TW + P * i / 40:.1f} {TY + TH - TH * knee_angle(i / 40 + off) / 62:.1f}"
-            for i in range(-40 * (TW // P + 1), 41))
-    css.append(f"@keyframes scan{{to{{transform:translateX({-P}px)}}}}.scan{{animation-name:scan}}")
-    css.append(keyframes("nl", lambda f: f"translateY({-TH * f[1][1] / 62:.1f}px)") + ".nl{animation-name:nl}")
-    css.append(keyframes("nr", lambda f: f"translateY({-TH * f[2][1] / 62:.1f}px)") + ".nr{animation-name:nr}")
-
-    style = (f".j,.floor,.scan,.nl,.nr{{animation-duration:{CYCLE}s;animation-timing-function:linear;"
-             "animation-iteration-count:infinite}" + "".join(css) +
-             "@media (prefers-reduced-motion:reduce){.j,.floor,.scan,.nl,.nr{animation:none}}")
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="Muhammad Huzaifa, AI Engineer at Isentia">
-<style>{style}</style>
-<defs><clipPath id="t"><rect x="{TX}" y="{TY - 6}" width="{TW}" height="{TH + 12}"/></clipPath><clipPath id="f"><rect x="610" y="{GROUND}" width="264" height="24"/></clipPath></defs>
-<rect x=".75" y=".75" width="{W - 1.5}" height="{H - 1.5}" rx="14" fill="{c["bg"]}" stroke="{c["edge"]}" stroke-width="1.5"/>
-{text("Muhammad", 48, 92, 68, c["ink"], "800")}
-{text("Huzaifa", 48, 156, 68, c["ink"], "800")}
-{text("AI Engineer at Isentia", 51, 194, 25, c["dim"])}
-<path d="M{TX} {TY + TH}H{TX + TW}" stroke="{c["edge"]}" stroke-width="1.5"/>
-<g clip-path="url(#t)" fill="none" stroke-width="3" stroke-linejoin="round"><g class="scan"><path d="{trace(.5)}" stroke="{c["right"]}" opacity=".75"/><path d="{trace(0)}" stroke="{c["left"]}"/></g></g>
-<g transform="translate({TX + TW} {TY + TH})"><g class="nr"><circle r="5" fill="{c["right"]}"/></g><g class="nl"><circle r="5" fill="{c["left"]}"/></g></g>
-{text("Knee angle while walking", TX, TY + TH + 24, 16, c["dim"])}
-<path d="M610 {GROUND + 3}H874" stroke="{c["edge"]}" stroke-width="2"/>
-<g clip-path="url(#f)"><path class="floor" d="{ticks}" stroke="{c["dim"]}" stroke-width="2"/></g>
-{figure}
-</svg>
-'''
-
-
-# --- chips ----------------------------------------------------------------
-TECH = {"python": ("Python", "#ffd43b"), "cpp": ("C++", "#659ad2"), "java": ("Java", "#f89820"),
-        "pytorch": ("PyTorch", "#ff6a4d"), "tensorflow": ("TensorFlow", "#ff9a2e"),
-        "opencv": ("OpenCV", "#a58bff"), "docker": ("Docker", "#4aa8ff"),
-        "linux": ("Linux", "#fcc624"), "git": ("Git", "#ff6a4d")}
-LINKS = {"portfolio": "Portfolio", "linkedin": "LinkedIn", "scholar": "Google Scholar",
-         "x": "X", "email": "Email"}
-
-
-def chip(label, icon, bg, edge, ink, icon_ink):
-    """One solid chip that stays readable on both GitHub themes."""
-    w, h = round(width(label, 16) + 58), 38
-    paint = f'fill="none" stroke="{icon_ink}" stroke-width="2"' if icon == "portfolio" else f'fill="{icon_ink}"'
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
-            f'aria-label="{label}"><rect x=".75" y=".75" width="{w - 1.5}" height="{h - 1.5}" rx="8" fill="{bg}" '
-            f'stroke="{edge}" stroke-width="1.5"/><path transform="translate(14 10) scale(.75)" {paint} '
-            f'd="{ICONS[icon]}"/>{text(label, 42, 24.7, 16, ink)}</svg>\n')
+def keycap(key, theme):
+    label = LINKS[key]
+    w = round(text_width(label, 17, "bold") + 58)
+    face, side, ink = ("#f2efe8", "#b8b2a4", "#16203a") if theme == "dark" else ("#1f2945", "#0c1226", "#ffffff")
+    return svg(w, 50, f'<rect width="{w}" height="46" rx="9" fill="{side}"/><rect width="{w}" height="40" rx="9" fill="{face}"/>'
+               f'{icon(key, 14, 10, 20, ink)}{text(label, 43, 26, 17, ink, "bold")}', label=label, fixed=True)
 
 
 def main():
-    (OUT / "tech").mkdir(parents=True, exist_ok=True)
-    (OUT / "links").mkdir(exist_ok=True)
-    for name, c in THEMES.items():
-        (OUT / f"header-{name}.svg").write_text(header(c))
-    for k, (label, col) in TECH.items():
-        (OUT / f"tech/{k}.svg").write_text(chip(label, k, "#15201c", "#34473f", "#eaf2ee", col))
-    for k, label in LINKS.items():
-        (OUT / f"links/{k}.svg").write_text(chip(label, k, "#3ddc97", "#3ddc97", "#0a1f16", "#0a1f16"))
+    for folder in ("projects", "tools", "links"):
+        (ASSETS / folder).mkdir(parents=True, exist_ok=True)
+    for theme, colors in THEMES.items():
+        for key in PROJECTS:
+            (ASSETS / f"projects/{key}-{theme}.svg").write_text(card(colors, key))
+        for key in LINKS:
+            (ASSETS / f"links/{key}-{theme}.svg").write_text(keycap(key, theme))
+    for key, tilt in zip(TOOLS, [-4, 3, -2, 4, -3, 2, -4, 3, -2]):
+        (ASSETS / f"tools/{key}.svg").write_text(sticker(key, tilt))
 
 
 if __name__ == "__main__":

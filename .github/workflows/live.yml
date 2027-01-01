@@ -1,20 +1,20 @@
-name: Update profile activity
+name: Update weather and activity
 
 on:
   schedule:
-    - cron: "23 1 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
     paths:
       - "scripts/**"
-      - ".github/workflows/activity.yml"
+      - ".github/workflows/live.yml"
 
 permissions:
   contents: write
 
 concurrency:
-  group: activity
+  group: live
   cancel-in-progress: false
 
 jobs:
@@ -26,11 +26,12 @@ jobs:
         with:
           ref: main
 
-      - name: Draw activity images
+      - name: Draw the images
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PROFILE_USER: ${{ github.repository_owner }}
-        run: python3 scripts/build_activity.py
+        run: |
+          python3 scripts/build_static.py
+          python3 scripts/build_live.py
 
       - name: Commit if something changed
         run: |
@@ -38,6 +39,6 @@ jobs:
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update profile activity"
+          git commit -m "Update weather and activity"
           git pull --rebase origin main
           git push origin HEAD:main
